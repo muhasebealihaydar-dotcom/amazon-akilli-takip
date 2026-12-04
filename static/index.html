@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        document.documentElement.dataset.theme = savedScheme;
+        document.documentElement.style.colorScheme = savedScheme;
+      }
+    } catch {}
+  </script>
+  <title>Akıllı Amazon &amp; Türkiye Piyasa Fırsat Paneli</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea580c'/%3E%3Cpath d='M7 20l6-6 4 4 8-9' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='2.5' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css" onerror="this.onerror=null;this.href='styles.css';">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Ana içeriğe atla</a>
+
+  <!-- ÜST CANLI BOT DURUM ÇUBUĞU -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="app-title">Akıllı Amazon &amp; Türkiye Piyasa Fırsat Paneli</h1>
+          <div class="brand-badges">
+            <span class="telegram-pill" id="header-telegram-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.9 4.2a1.3 1.3 0 0 0-1.4-.2L2.8 11.1a1.2 1.2 0 0 0 .1 2.2l4.4 1.4 1.7 5.2a1.1 1.1 0 0 0 1.8.4l2.5-2.4 4.6 3.4a1.3 1.3 0 0 0 2-.8l2.5-15a1.3 1.3 0 0 0-.5-1.3ZM9.4 14.3l8.6-6.2-6.6 7.5-.3 2.7-1.1-3.4-3.2-1 11.7-4.7-9.1 5.1Z"/>
+              </svg>
+              <span id="telegram-bot-username">@AliAmazonTakip_bot</span>
+              <span class="badge-sep" aria-hidden="true">•</span>
+              <span id="telegram-group-name">Amazon İndirim Gravity</span>
+            </span>
+            <span class="bot-status-pill" id="bot-status-pill" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="bot-status-text">Bağlanıyor...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="btn-scan-now" class="btn btn-primary">
+          <svg class="btn-icon scan-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span id="btn-scan-label">Şimdi Tara</span>
+        </button>
+
+        <button type="button" id="btn-toggle-mute" class="btn btn-secondary" aria-pressed="false">
+          <svg class="btn-icon" id="mute-icon-bell" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <svg class="btn-icon" id="mute-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            <path d="M18.63 13A17.89 17.89 0 0 1 18 8"></path>
+            <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"></path>
+            <path d="M18 8a6 6 0 0 0-9.33-5"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+          <span id="btn-mute-label">Sustur</span>
+        </button>
+
+        <div class="interval-control">
+          <label for="scan-interval-select" class="visually-hidden">Tarama Aralığı</label>
+          <svg class="select-prefix-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <select id="scan-interval-select" class="compact-select" title="Otomatik tarama aralığı">
+            <option value="60">1 dk</option>
+            <option value="180">3 dk</option>
+            <option value="300" selected>5 dk</option>
+            <option value="600">10 dk</option>
+            <option value="900">15 dk</option>
+            <option value="1800">30 dk</option>
+          </select>
+        </div>
+
+        <fieldset class="theme-switcher" aria-label="Renk teması seçimi">
+          <legend class="visually-hidden">Tema Seçimi</legend>
+          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true" title="Sistem temasını takip et">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span class="theme-btn-text" id="theme-system-label">Sistem</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" title="Açık tema">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span class="theme-btn-text">Açık</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false" title="Koyu tema">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="theme-btn-text">Koyu</span>
+          </button>
+        </fieldset>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- KPI KARTLARI -->
+    <section class="kpi-grid" aria-label="Canlı Sistem İstatistikleri">
+      <button type="button" class="kpi-card kpi-card-interactive" id="kpi-card-products" data-goto-tab="tab-products">
+        <div class="kpi-header">
+          <span class="kpi-label">Takip Edilen Ürün &amp; Kural</span>
+          <span class="kpi-icon kpi-icon-brand" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value tabular-nums" id="kpi-products-count">0</span>
+          <span class="kpi-unit">ürün</span>
+          <span class="kpi-divider" aria-hidden="true">•</span>
+          <span class="kpi-subvalue tabular-nums" id="kpi-rules-count">0</span>
+          <span class="kpi-unit">aktif kural</span>
+        </div>
+        <div class="kpi-foot" id="kpi-products-foot">Takip listesini görüntülemek için tıklayın</div>
+      </button>
+
+      <div class="kpi-card" id="kpi-card-scan">
+        <div class="kpi-header">
+          <span class="kpi-label">Son Tarama &amp; Durum</span>
+          <span class="kpi-icon kpi-icon-info" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value kpi-value-sm tabular-nums" id="kpi-last-scan-time">Henüz yok</span>
+        </div>
+        <div class="kpi-foot" id="kpi-last-scan-summary">Toplam 0 tarama tamamlandı</div>
+      </div>
+
+      <button type="button" class="kpi-card kpi-card-interactive kpi-card-rejected" id="kpi-card-rejected" data-goto-tab="tab-rejected">
+        <div class="kpi-header">
+          <span class="kpi-label">Elenen Sahte İndirim</span>
+          <span class="kpi-icon kpi-icon-danger" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value tabular-nums" id="kpi-rejected-count">0</span>
+          <span class="kpi-unit">engellendi</span>
+        </div>
+        <div class="kpi-foot" id="kpi-rejected-foot">Detaylı eleme nedenlerini görmek için tıklayın →</div>
+      </button>
+
+      <button type="button" class="kpi-card kpi-card-interactive kpi-card-alerts" id="kpi-card-alerts" data-goto-tab="tab-notifications">
+        <div class="kpi-header">
+          <span class="kpi-label">Son 24 Saat Alarm</span>
+          <span class="kpi-icon kpi-icon-success" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value tabular-nums" id="kpi-alerts-24h">0</span>
+          <span class="kpi-unit">bildirim</span>
+          <span class="kpi-divider" aria-hidden="true">•</span>
+          <span class="kpi-subvalue tabular-nums" id="kpi-alerts-total">0</span>
+          <span class="kpi-unit">toplam</span>
+        </div>
+        <div class="kpi-foot">Telegram alarm geçmişini incele →</div>
+      </button>
+    </section>
+
+    <!-- TEK LİNKLE HIZLI ÜRÜN EKLEME KARTI -->
+    <section class="card quick-add-card" aria-labelledby="quick-add-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="quick-add-heading" class="section-title">Tek Linkle Hızlı Ürün Ekle</h2>
+          <p class="section-subtitle">Amazon.com.tr ürün linkini yapıştırın; ürün adı, görseli, satıcısı ve Akakçe Türkiye piyasa fiyatı otomatik çekilsin.</p>
+        </div>
+      </div>
+
+      <form id="quick-add-form" class="quick-add-form" novalidate>
+        <div class="field field-url">
+          <label for="quick-url">Amazon.com.tr Ürün Linki <span class="req-star" aria-hidden="true">*</span></label>
+          <span id="quick-url-hint" class="field-hint">Format: https://www.amazon.com.tr/dp/B0... veya amzn.eu kısa linki</span>
+          <input
+            type="url"
+            id="quick-url"
+            name="url"
+            required
+            placeholder="https://www.amazon.com.tr/dp/B0..."
+            autocomplete="off"
+            aria-describedby="quick-url-hint"
+            data-error="quick-url-error"
+          >
+          <div id="quick-url-error" class="error-msg">
+            <span role="img" aria-label="Hata">⚠</span>
+            <span>Geçerli bir Amazon.com.tr ürün bağlantısı girin (ör. https://www.amazon.com.tr/dp/...).</span>
+          </div>
+        </div>
+
+        <div class="field field-price">
+          <label for="quick-target-price">Hedef Fiyat (TL)</label>
+          <span id="quick-target-hint" class="field-hint">Opsiyonel — ör. 14999</span>
+          <input
+            type="number"
+            id="quick-target-price"
+            name="target_price"
+            min="1"
+            step="1"
+            inputmode="decimal"
+            placeholder="Opsiyonel"
+            aria-describedby="quick-target-hint"
+            data-error="quick-target-error"
+          >
+          <div id="quick-target-error" class="error-msg">
+            <span role="img" aria-label="Hata">⚠</span>
+            <span>Hedef fiyat 1 TL veya üzeri geçerli bir sayı olmalıdır.</span>
+          </div>
+        </div>
+
+        <div class="field field-tag">
+          <label for="quick-category-tag">Kategori Etiketi</label>
+          <span id="quick-tag-hint" class="field-hint">Opsiyonel — ör. Telefon, Bilgisayar</span>
+          <input
+            type="text"
+            id="quick-category-tag"
+            name="category_tag"
+            maxlength="60"
+            list="category-tag-suggestions"
+            placeholder="Ör. Elektronik"
+            aria-describedby="quick-tag-hint"
+            data-error="quick-tag-error"
+          >
+          <div id="quick-tag-error" class="error-msg">
+            <span role="img" aria-label="Hata">⚠</span>
+            <span>Kategori etiketi en fazla 60 karakter olabilir.</span>
+          </div>
+          <datalist id="category-tag-suggestions">
+            <option value="Telefon"></option>
+            <option value="Bilgisayar"></option>
+            <option value="Oyun Konsolu"></option>
+            <option value="Elektronik"></option>
+            <option value="Ev &amp; Mutfak"></option>
+            <option value="Küçük Ev Aletleri"></option>
+            <option value="Amazon Depo"></option>
+          </datalist>
+        </div>
+
+        <div class="quick-add-submit">
+          <button type="submit" id="btn-quick-add" class="btn btn-primary btn-lg">
+            <svg class="btn-icon quick-add-plus" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="spinner-inline" aria-hidden="true" hidden></span>
+            <span id="btn-quick-add-label">Otomatik Çek ve Ekle</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SEKMELİ ANA ÇALIŞMA ALANI -->
+    <section class="workspace-tabs" aria-label="Yönetim Paneli Sekmeleri">
+      <div class="tablist-bar">
+        <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Panel bölümleri">
+          <button type="button" role="tab" id="tab-products" class="tab-btn" aria-selected="true" focusgroupstart tabindex="0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Takip Edilen Ürünler</span>
+            <span class="tab-badge tabular-nums" id="tab-count-products">0</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-rules" class="tab-btn" aria-selected="false" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Kategori &amp; Grup Kuralları</span>
+            <span class="tab-badge tabular-nums" id="tab-count-rules">0</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-rejected" class="tab-btn" aria-selected="false" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+            </svg>
+            <span>Elenen Sahte İndirimler</span>
+            <span class="tab-badge tab-badge-danger tabular-nums" id="tab-count-rejected">0</span>
+          </button>
+
+          <button type="button" role="tab" id="tab-notifications" class="tab-btn" aria-selected="false" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span>Gönderilen Alarmlar &amp; Telegram</span>
+            <span class="tab-badge tab-badge-success tabular-nums" id="tab-count-notifications">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SEKME 1: TAKİP EDİLEN ÜRÜNLER -->
+      <div id="panel-products" role="tabpanel" aria-labelledby="tab-products">
+        <div class="tab-panel-inner card">
+          <div class="panel-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="product-search" class="visually-hidden">Ürün, ASIN, satıcı veya mağaza ara</label>
+              <input type="search" id="product-search" placeholder="Ürün adı, ASIN, kategori veya satıcı ara...">
+            </div>
+
+            <div class="filter-chips" id="product-filter-chips" role="group" aria-label="Ürün filtreleri">
+              <button type="button" class="chip active" data-filter="all" aria-pressed="true">Tümü</button>
+              <button type="button" class="chip" data-filter="manual" aria-pressed="false">Manuel Takip</button>
+              <button type="button" class="chip" data-filter="discovered" aria-pressed="false">Keşfedilenler</button>
+              <button type="button" class="chip" data-filter="depo" aria-pressed="false">Amazon Depo</button>
+              <button type="button" class="chip chip-hot" data-filter="deals" aria-pressed="false">🔥 Gerçek Fırsatlar (70+)</button>
+            </div>
+
+            <div class="toolbar-right">
+              <div class="mobile-sort-wrap">
+                <label for="mobile-sort-select" class="visually-hidden">Mobil sıralama</label>
+                <select id="mobile-sort-select" class="compact-select">
+                  <option value="">Sırala...</option>
+                  <option value="6:descending">Fırsat Puanı (Yüksek → Düşük)</option>
+                  <option value="1:ascending">Amazon Fiyatı (Ucuz → Pahalı)</option>
+                  <option value="1:descending">Amazon Fiyatı (Pahalı → Ucuz)</option>
+                  <option value="2:ascending">Türkiye En Ucuz (Ucuz → Pahalı)</option>
+                  <option value="0:ascending">Ürün Adı (A → Z)</option>
+                </select>
+              </div>
+              <button type="button" id="btn-reload-products" class="btn btn-ghost btn-sm" title="Verileri sunucudan yenile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <polyline points="1 20 1 14 7 14"></polyline>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span>Yenile</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-meta-bar">
+            <span id="products-showing-info" class="muted-text">Yükleniyor...</span>
+            <span class="muted-text table-hint-text">İpucu: Fiyat geçmişi grafiği ve Akakçe mağaza kıyaslaması için herhangi bir ürüne tıklayın.</span>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="products-table-caption" class="table-wrapper products-table-wrapper">
+            <table id="products-table" class="data-table products-table">
+              <caption id="products-table-caption" class="visually-hidden">Takip Edilen Ürünler, Amazon ve Türkiye Akakçe Piyasa Fiyatı Kıyaslama Tablosu</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text" class="col-product">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Ürün</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-amazon">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Güncel Amazon Fiyatı</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-akakce">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Türkiye En Ucuz (Akakçe)</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-lowest">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Görülen En Dip Fiyat</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-target">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Benim Hedef Fiyatım</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="text" class="col-seller">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Satıcı Bilgisi</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-score">
+                    <button type="button" class="sort-btn" commandfor="products-table" command="--sort">
+                      <span>Akıllı Fırsat Puanı</span>
+                      <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" class="col-actions">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody">
+                <tr class="empty-row">
+                  <td colspan="8">
+                    <div class="empty-state">
+                      <span class="spinner-inline" aria-hidden="true"></span>
+                      <span>Ürünler yükleniyor...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Tablo sıralama duyuruları için tablonun dışında tek status elemanı -->
+          <div id="table-sort-status" role="status" class="visually-hidden"></div>
+        </div>
+      </div>
+
+      <!-- SEKME 2: KATEGORİ & GRUP KURALLARI -->
+      <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden="until-found">
+        <div class="tab-panel-inner card">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="section-title">Kategori &amp; Grup Tarama Kuralları</h2>
+              <p class="section-subtitle">Otomatik keşif ve Amazon Depo taramalarında kullanılacak fiyat aralığı, minimum gerçek indirim eşiği ve yasaklı kelime filtrelerini yönetin.</p>
+            </div>
+            <button type="button" id="btn-add-rule" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Yeni Kategori Kuralı Ekle</span>
+            </button>
+          </div>
+
+          <div id="rules-grid" class="rules-grid">
+            <div class="empty-state">Kurallar yükleniyor...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 3: ELENEN SAHTE İNDİRİMLER -->
+      <div id="panel-rejected" role="tabpanel" aria-labelledby="tab-rejected" hidden="until-found">
+        <div class="tab-panel-inner card">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="section-title">Elenen Sahte İndirimler &amp; Akıllı Filtre Günlüğü</h2>
+              <p class="section-subtitle">Akakçe piyasa kontrolü, ufak oynama filtresi, kategori doğrulaması ve 24 saat soğuma kuralı tarafından Telegram grubuna gönderilmeden elenen ürünler.</p>
+            </div>
+          </div>
+
+          <div class="panel-toolbar">
+            <div class="filter-chips" id="rejected-filter-chips" role="group" aria-label="Eleme nedeni filtreleri">
+              <button type="button" class="chip active" data-reason="all" aria-pressed="true">Tümü <span class="chip-count" data-count-for="all">0</span></button>
+              <button type="button" class="chip" data-reason="overpriced" aria-pressed="false">Piyasadan Pahalı <span class="chip-count" data-count-for="overpriced">0</span></button>
+              <button type="button" class="chip" data-reason="minor_drop" aria-pressed="false">Ufak Oynama (50–300 TL) <span class="chip-count" data-count-for="minor_drop">0</span></button>
+              <button type="button" class="chip" data-reason="wrong_category" aria-pressed="false">Yanlış Kategori / Oyun / Kol <span class="chip-count" data-count-for="wrong_category">0</span></button>
+              <button type="button" class="chip" data-reason="phone_threshold" aria-pressed="false">Telefon Eşiği Altı <span class="chip-count" data-count-for="phone_threshold">0</span></button>
+              <button type="button" class="chip" data-reason="cooldown" aria-pressed="false">24 Saat Soğuma <span class="chip-count" data-count-for="cooldown">0</span></button>
+            </div>
+
+            <div class="search-box search-box-sm">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="rejected-search" class="visually-hidden">Elenen ürünlerde ara</label>
+              <input type="search" id="rejected-search" placeholder="Elenen ürün, ASIN veya kural ara...">
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="rejected-table-caption" class="table-wrapper">
+            <table id="rejected-table" class="data-table rejected-table">
+              <caption id="rejected-table-caption" class="visually-hidden">Elenen Sahte İndirimler Listesi</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tarih</th>
+                  <th scope="col">Ürün</th>
+                  <th scope="col">Kural</th>
+                  <th scope="col">Amazon Fiyatı</th>
+                  <th scope="col">Akakçe Fiyatı</th>
+                  <th scope="col">Eleme Nedeni &amp; Açıklaması</th>
+                </tr>
+              </thead>
+              <tbody id="rejected-tbody">
+                <tr class="empty-row">
+                  <td colspan="6"><div class="empty-state">Elenen kayıtlar yükleniyor...</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 4: GÖNDERİLEN ALARMLAR & TELEGRAM KONTROL -->
+      <div id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" hidden="until-found">
+        <div class="tab-panel-inner notifications-layout">
+          <!-- Telegram Uzaktan Komut Rehberi -->
+          <section class="card telegram-guide-card" aria-labelledby="telegram-guide-title">
+            <div class="telegram-guide-head">
+              <div>
+                <h2 id="telegram-guide-title" class="section-title">Telegram Uzaktan Kontrol &amp; Komut Rehberi</h2>
+                <p class="section-subtitle">Telefonunuzdan veya Telegram grubundan botu tek mesajla yönetebilirsiniz.</p>
+              </div>
+              <div class="telegram-connection-meta">
+                <span class="meta-pill">Bot: <strong id="tg-card-bot">@AliAmazonTakip_bot</strong></span>
+                <span class="meta-pill">Grup: <strong id="tg-card-group">Amazon İndirim Gravity</strong></span>
+                <span class="meta-pill">Chat ID: <code id="tg-card-chatid">—</code></span>
+              </div>
+            </div>
+
+            <div class="commands-grid">
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/ekle &lt;link&gt; &lt;hedef&gt;</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/ekle " title="Komutu kopyala" aria-label="/ekle komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Amazon.com.tr ürün linkini ve opsiyonel hedef TL fiyatını anında takibe alır.</p>
+              </div>
+
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/durum</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/durum" title="Komutu kopyala" aria-label="/durum komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Botun çalışma durumunu, son taramayı, ürün ve elenen sahte indirim sayısını raporlar.</p>
+              </div>
+
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/sustur</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/sustur" title="Komutu kopyala" aria-label="/sustur komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Telegram alarm gönderimini geçici olarak duraklatır (tarama ve kayıt devam eder).</p>
+              </div>
+
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/devam</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/devam" title="Komutu kopyala" aria-label="/devam komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Susturulmuş Telegram bildirimlerini anında yeniden aktif hale getirir.</p>
+              </div>
+
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/tara</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/tara" title="Komutu kopyala" aria-label="/tara komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Bekleme süresini beklemeden tüm ürünler ve kurallar için anlık tarama başlatır.</p>
+              </div>
+
+              <div class="command-item">
+                <div class="command-code-row">
+                  <code>/liste</code>
+                  <button type="button" class="btn-copy-cmd" data-copy="/liste" title="Komutu kopyala" aria-label="/liste komutunu kopyala">Kopyala</button>
+                </div>
+                <p>Aktif takip listesini, güncel Amazon &amp; Akakçe fiyatlarını ve hedefleri özetler.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gönderilen Alarmlar Tablosu -->
+          <section class="card" aria-labelledby="notifications-history-title">
+            <div class="panel-header-row">
+              <div>
+                <h2 id="notifications-history-title" class="section-title">Gönderilen Telegram Alarmları</h2>
+                <p class="section-subtitle">Gerçek fırsat filtresinden geçip Telegram grubuna iletilen bildirim geçmişi.</p>
+              </div>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="notifications-table-caption" class="table-wrapper">
+              <table id="notifications-table" class="data-table notifications-table">
+                <caption id="notifications-table-caption" class="visually-hidden">Gönderilen Telegram Alarmları Geçmişi</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Alarm Tipi</th>
+                    <th scope="col">Ürün / ASIN</th>
+                    <th scope="col">Bildirim Fiyatı</th>
+                    <th scope="col">Piyasa Fiyatı</th>
+                    <th scope="col">Fırsat Puanı</th>
+                    <th scope="col">Mesaj Özeti</th>
+                  </tr>
+                </thead>
+                <tbody id="notifications-tbody">
+                  <tr class="empty-row">
+                    <td colspan="7"><div class="empty-state">Bildirim geçmişi yükleniyor...</div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: ÜRÜN DETAY, FİYAT GEÇMİŞİ GRAFİĞİ & AKAKÇE MAĞAZA KIYASLAMA -->
+  <dialog id="product-modal" class="modal modal-xl" closedby="any" aria-labelledby="product-modal-title">
+    <div class="modal-header">
+      <div class="modal-product-head">
+        <div class="modal-thumb-wrap" id="modal-product-thumb-wrap">
+          <img id="modal-product-img" alt="" hidden>
+          <span class="thumb-fallback" id="modal-product-thumb-fallback" aria-hidden="true">📦</span>
+        </div>
+        <div class="modal-title-group">
+          <h2 id="product-modal-title" class="modal-title">Ürün Detayı</h2>
+          <div class="modal-meta-row" id="modal-product-meta"></div>
+        </div>
+      </div>
+      <div class="modal-header-actions">
+        <a id="modal-amazon-link" class="btn btn-sm btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Amazon'da Aç ↗</a>
+        <a id="modal-akakce-link" class="btn btn-sm btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Akakçe'de Aç ↗</a>
+        <button type="button" id="modal-refresh-btn" class="btn btn-sm btn-ghost">Yenile</button>
+        <button type="button" class="modal-close-btn" data-close-dialog="product-modal" aria-label="Ürün detay penceresini kapat" autofocus>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <!-- Özet KPI Şeridi -->
+      <div class="modal-kpi-strip" id="modal-kpi-strip"></div>
+
+      <!-- Akıllı Hakem Kararı -->
+      <div class="verdict-banner" id="modal-verdict-banner"></div>
+
+      <!-- Fiyat Geçmişi Grafiği -->
+      <section class="modal-section" aria-labelledby="chart-section-title">
+        <div class="modal-section-head">
+          <div>
+            <h3 id="chart-section-title" class="modal-section-title">Fiyat Geçmişi &amp; Piyasa Kıyaslama Grafiği</h3>
+            <p id="chart-subtitle" class="muted-text"></p>
+          </div>
+          <div class="chart-legend" aria-label="Grafik açıklaması">
+            <span class="legend-item"><span class="legend-swatch swatch-amazon" aria-hidden="true"></span>Amazon Fiyatı</span>
+            <span class="legend-item"><span class="legend-swatch swatch-akakce" aria-hidden="true"></span>Türkiye En Ucuz (Akakçe)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-target" aria-hidden="true"></span>Hedef Fiyatım</span>
+          </div>
+        </div>
+        <div class="chart-container" id="chart-container">
+          <canvas id="price-history-canvas" role="img" aria-label="Ürün fiyat geçmişi grafiği"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+        </div>
+      </section>
+
+      <!-- Türkiye Mağaza Fiyat Kıyaslaması (Akakçe) -->
+      <section class="modal-section" aria-labelledby="offers-section-title">
+        <div class="modal-section-head">
+          <div>
+            <h3 id="offers-section-title" class="modal-section-title">Türkiye Mağaza Fiyat Kıyaslaması (Akakçe)</h3>
+            <p id="offers-subtitle" class="muted-text"></p>
+          </div>
+        </div>
+        <div id="modal-offers-list" class="offers-list"></div>
+      </section>
+
+      <!-- Bu Ürün İçin Gönderilen Alarmlar -->
+      <section class="modal-section" id="modal-notifications-section" aria-labelledby="modal-notifs-title" hidden>
+        <h3 id="modal-notifs-title" class="modal-section-title">Bu Ürün İçin Gönderilen Telegram Alarmları</h3>
+        <div id="modal-notifications-list" class="mini-notifs-list"></div>
+      </section>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close-dialog="product-modal">Kapat</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: KATEGORİ / GRUP KURALI EKLEME & DÜZENLEME -->
+  <dialog id="rule-modal" class="modal modal-lg" closedby="any" aria-labelledby="rule-modal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="rule-modal-title" class="modal-title">Yeni Kategori Kuralı Ekle</h2>
+        <p class="section-subtitle">Otomatik keşif ve sahte indirim koruma parametrelerini tanımlayın.</p>
+      </div>
+      <button type="button" class="modal-close-btn" data-close-dialog="rule-modal" aria-label="Kural penceresini kapat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <form id="rule-form" class="modal-form" novalidate>
+      <input type="hidden" id="rule-id" name="id">
+
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="rule-name">Kural Adı <span class="req-star" aria-hidden="true">*</span></label>
+            <span id="rule-name-hint" class="field-hint">Ör. PlayStation 5 Konsol veya Cep Telefonu Fırsatları</span>
+            <input
+              type="text"
+              id="rule-name"
+              name="name"
+              required
+              minlength="2"
+              maxlength="100"
+              autofocus
+              aria-describedby="rule-name-hint"
+              data-error="rule-name-error"
+            >
+            <div id="rule-name-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>Lütfen en az 2 karakterlik bir kural adı girin.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-type">Kural Tipi <span class="req-star" aria-hidden="true">*</span></label>
+            <span id="rule-type-hint" class="field-hint">Arama keşfi veya Amazon Depo taraması</span>
+            <select id="rule-type" name="rule_type" required aria-describedby="rule-type-hint" data-error="rule-type-error">
+              <option value="search">Arama Keşfi (search)</option>
+              <option value="depo">Amazon Depo (depo)</option>
+            </select>
+            <div id="rule-type-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>Lütfen geçerli bir kural tipi seçin.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="rule-keyword">Arama Anahtar Kelimesi <span class="req-star" aria-hidden="true">*</span></label>
+            <span id="rule-keyword-hint" class="field-hint">Ör. playstation 5, iphone 16, rtx 4070 laptop</span>
+            <input
+              type="text"
+              id="rule-keyword"
+              name="keyword"
+              required
+              minlength="2"
+              maxlength="120"
+              aria-describedby="rule-keyword-hint"
+              data-error="rule-keyword-error"
+            >
+            <div id="rule-keyword-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>En az 2 karakterlik bir anahtar kelime girin.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-amazon-category">Amazon Kategorisi</label>
+            <span id="rule-cat-hint" class="field-hint">Opsiyonel — ör. electronics, computers, videogames</span>
+            <input
+              type="text"
+              id="rule-amazon-category"
+              name="amazon_category"
+              maxlength="80"
+              placeholder="electronics"
+              aria-describedby="rule-cat-hint"
+            >
+          </div>
+        </div>
+
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="rule-min-price">Min Fiyat (TL)</label>
+            <span id="rule-min-price-hint" class="field-hint">Alt sınır TL</span>
+            <input
+              type="number"
+              id="rule-min-price"
+              name="min_price"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              placeholder="0"
+              aria-describedby="rule-min-price-hint"
+              data-error="rule-min-price-error"
+            >
+            <div id="rule-min-price-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>0 veya üzeri bir fiyat girin.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-max-price">Max Fiyat (TL)</label>
+            <span id="rule-max-price-hint" class="field-hint">Üst sınır TL</span>
+            <input
+              type="number"
+              id="rule-max-price"
+              name="max_price"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              placeholder="250000"
+              aria-describedby="rule-max-price-hint"
+              data-error="rule-max-price-error"
+            >
+            <div id="rule-max-price-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>Min fiyattan büyük geçerli bir üst sınır girin.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-min-discount-pct">Min İndirim (%)</label>
+            <span id="rule-pct-hint" class="field-hint">0 – 95 arası yüzde</span>
+            <input
+              type="number"
+              id="rule-min-discount-pct"
+              name="min_discount_pct"
+              min="0"
+              max="95"
+              step="0.5"
+              inputmode="decimal"
+              value="8"
+              aria-describedby="rule-pct-hint"
+              data-error="rule-pct-error"
+            >
+            <div id="rule-pct-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>0 ile 95 arasında bir yüzde değeri girin.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-min-discount-tl">Min İndirim (TL)</label>
+            <span id="rule-tl-hint" class="field-hint">Ör. 500 TL</span>
+            <input
+              type="number"
+              id="rule-min-discount-tl"
+              name="min_discount_tl"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value="500"
+              aria-describedby="rule-tl-hint"
+              data-error="rule-tl-error"
+            >
+            <div id="rule-tl-error" class="error-msg">
+              <span role="img" aria-label="Hata">⚠</span>
+              <span>0 veya üzeri bir TL indirim eşiği girin.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkbox-card-grid">
+          <label class="checkbox-card">
+            <input type="checkbox" id="rule-is-phone" name="is_phone_rule">
+            <span>
+              <strong>Özel Telefon Kuralı Uygula</strong>
+              <small>50.000 TL ve üzeri telefonlarda en az 5.000 TL, 50.000 TL altında en az 2.000 TL gerçek piyasa avantajı arar.</small>
+            </span>
+          </label>
+
+          <label class="checkbox-card">
+            <input type="checkbox" id="rule-is-active" name="is_active" checked>
+            <span>
+              <strong>Kural Aktif</strong>
+              <small>Otomatik taramalarda bu kural dahil edilir ve gerçek fırsat bulunduğunda bildirim gönderilir.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="rule-must-include">Zorunlu Kelimeler</label>
+            <span id="rule-must-hint" class="field-hint">Virgülle ayırın (ör. ps5, konsol, slim)</span>
+            <input type="text" id="rule-must-include" name="must_include_words" placeholder="ps5, konsol" aria-describedby="rule-must-hint">
+          </div>
+
+          <div class="field">
+            <label for="rule-exclude">Hariç Tutulacak (Yasaklı) Kelimeler</label>
+            <span id="rule-exclude-hint" class="field-hint">Virgülle ayırın (ör. kılıf, kol, oyun, stand, şarj)</span>
+            <input type="text" id="rule-exclude" name="exclude_words" placeholder="kılıf, kol, oyun, aksesuar" aria-describedby="rule-exclude-hint">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="rule-req-hints">Zorunlu Kategori İpuçları</label>
+            <span id="rule-req-hint" class="field-hint">Virgülle ayırın (ör. oyun konsolları, cep telefonları)</span>
+            <input type="text" id="rule-req-hints" name="required_category_hints" placeholder="oyun konsolları" aria-describedby="rule-req-hint">
+          </div>
+
+          <div class="field">
+            <label for="rule-forbid-hints">Yasaklı Kategori İpuçları</label>
+            <span id="rule-forbid-hint" class="field-hint">Virgülle ayırın (ör. aksesuarlar, oyunlar, kılıflar)</span>
+            <input type="text" id="rule-forbid-hints" name="forbidden_category_hints" placeholder="aksesuarlar, oyunlar" aria-describedby="rule-forbid-hint">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="rule-modal">İptal</button>
+        <button type="submit" id="btn-save-rule" class="btn btn-primary">
+          <span class="spinner-inline" aria-hidden="true" hidden></span>
+          <span id="btn-save-rule-label">Kuralı Kaydet</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3: SİLME ONAY PENCERESİ -->
+  <dialog id="confirm-modal" class="modal modal-sm" closedby="any" aria-labelledby="confirm-modal-title">
+    <div class="modal-header">
+      <h2 id="confirm-modal-title" class="modal-title">Silme Onayı</h2>
+      <button type="button" class="modal-close-btn" data-close-dialog="confirm-modal" aria-label="Onay penceresini kapat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" class="confirm-message">Bu öğeyi silmek istediğinize emin misiniz?</p>
+    </div>
+    <form method="dialog" class="modal-footer">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>İptal</button>
+      <button type="submit" value="confirm" id="confirm-modal-ok-btn" class="btn btn-danger">Evet, Sil</button>
+    </form>
+  </dialog>
+
+  <!-- ERİŞİLEBİLİR FORM HATA DUYURUCU & TOAST BİLDİRİMLERİ -->
+  <div id="form-error-announcer" aria-live="polite" class="visually-hidden"></div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <script defer src="/static/app.js" onerror="const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);"></script>
+</body>
+</html>
