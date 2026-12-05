@@ -2,9 +2,19 @@ name: Akıllı Amazon Fırsat Tarayıcı
 
 on:
   schedule:
-    # Public repoda aylık sınırsız ve ücretsiz; Amazon hız kısıtına karşı 10 dk aralık
-    - cron: '*/10 * * * *'
+    # Yuvarlak dakikalardaki yoğunluktan kaçınarak saatlik vardiya tetikleme;
+    # açılan her iş içinde ~4 saat 50 dk boyunca her 10 dk'da bir tarama döner.
+    - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: 'Vardiya süresi (dakika; 0 = hızlı tek tarama testi, 290 = ~5 saatlik vardiya)'
+        required: false
+        default: '0'
+      interval_seconds:
+        description: 'Turlar arası bekleme süresi (saniye)'
+        required: false
+        default: '600'
 
 concurrency:
   group: akilli-amazon-takip
@@ -13,7 +23,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 330
     steps:
       - name: Depoyu Çek
         uses: actions/checkout@v4
@@ -36,13 +46,15 @@ jobs:
           restore-keys: |
             akilli-takip-db-v1-
 
-      - name: Tek Seferlik Akıllı Taramayı Çalıştır
+      - name: Vardiyalı Akıllı Taramayı Çalıştır
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-        run: python run_once.py
+          SCAN_DURATION_MIN: ${{ github.event_name == 'schedule' && '290' || inputs.duration_minutes || '0' }}
+          SCAN_INTERVAL_SEC: ${{ github.event_name == 'schedule' && '600' || inputs.interval_seconds || '600' }}
+        run: python run_once.py --duration-minutes "${SCAN_DURATION_MIN}" --interval-seconds "${SCAN_INTERVAL_SEC}"
 
       - name: Veritabanı Önbelleğini Kaydet
         if: always()

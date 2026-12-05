@@ -1288,7 +1288,9 @@ class TestGitHubActionsAndSecurity:
         wf_path = config.BASE_DIR / ".github" / "workflows" / "akilli_takip.yml"
         assert wf_path.exists()
         wf_text = wf_path.read_text(encoding="utf-8")
-        assert "*/10 * * * *" in wf_text
+        assert "17 * * * *" in wf_text
+        assert "timeout-minutes: 330" in wf_text
+        assert "duration_minutes" in wf_text
         assert "workflow_dispatch" in wf_text
         assert "secrets.TELEGRAM_TOKEN" in wf_text
         assert "secrets.CHAT_ID" in wf_text
@@ -1381,6 +1383,61 @@ class TestGitHubActionsAndSecurity:
         assert "Akıllı Amazon Fırsat Tarayıcı Özeti" in summary_text
         assert "Gönderilen Telegram Bildirimi" in summary_text
         assert "4 ürün, 4 kural tarandı" in summary_text
+
+    def test_run_once_loop_mode_runs_multiple_rounds_and_stops_cleanly(self, tmp_path: Path):
+        import run_once
+
+        db_path = tmp_path / "run_once_loop.db"
+        summary_path = tmp_path / "loop_summary.md"
+
+        fake_result = {
+            "ok": True,
+            "started": True,
+            "checked_products": 3,
+            "checked_rules": 4,
+            "alerts_sent": 1,
+            "rejected_count": 10,
+            "blocked_count": 0,
+            "summary": "3 ürün, 4 kural tarandı | 1 bildirim, 10 elendi",
+        }
+
+        clock = {"now": 1000.0}
+
+        def fake_monotonic():
+            return clock["now"]
+
+        def fake_sleep(sec: float):
+            clock["now"] += float(sec)
+
+        def fake_scan(trigger: str = "github_actions"):
+            clock["now"] += 2.0
+            return dict(fake_result)
+
+        with (
+            patch("run_once.time.monotonic", side_effect=fake_monotonic),
+            patch("run_once.time.sleep", side_effect=fake_sleep),
+            patch("engine.telegram_bot.TelegramRemoteController.poll_once", return_value=1),
+            patch("engine.scanner.ScannerService.run_full_scan", side_effect=fake_scan),
+        ):
+            # 0.5 dk = 30 sn süre, 10 sn aralık, her tur 2 sn -> 3 tur dönüp durmalı
+            exit_code = run_once.main(
+                [
+                    "--db-path",
+                    str(db_path),
+                    "--summary-file",
+                    str(summary_path),
+                    "--duration-minutes",
+                    "0.5",
+                    "--interval-seconds",
+                    "10",
+                ]
+            )
+
+        assert exit_code == 0
+        summary_text = summary_path.read_text(encoding="utf-8")
+        assert "| **Tamamlanan Tur** | 3 |" in summary_text
+        assert "| **Taranan Ürün (Toplam)** | 9 |" in summary_text
+        assert "| **Gönderilen Telegram Bildirimi** | 3 |" in summary_text
 
 
 
