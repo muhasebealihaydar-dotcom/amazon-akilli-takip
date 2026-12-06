@@ -1285,6 +1285,8 @@ class TestGitHubActionsAndSecurity:
         assert "data/*.db" in gitignore
 
     def test_github_workflow_exists_and_valid(self):
+        import yaml
+
         wf_path = config.BASE_DIR / ".github" / "workflows" / "akilli_takip.yml"
         assert wf_path.exists()
         wf_text = wf_path.read_text(encoding="utf-8")
@@ -1294,7 +1296,19 @@ class TestGitHubActionsAndSecurity:
         assert "workflow_dispatch" in wf_text
         assert "secrets.TELEGRAM_TOKEN" in wf_text
         assert "secrets.CHAT_ID" in wf_text
+        assert "WORKFLOW_PAT" in wf_text
+        assert "workflows/akilli_takip.yml/dispatches" in wf_text
+        assert "!cancelled()" in wf_text
         assert "run_once.py" in wf_text
+
+        # GitHub Actions kuralı: `if:` ifadelerinde `secrets.` kullanılamaz
+        for line in wf_text.splitlines():
+            if line.lstrip().startswith("if:"):
+                assert "secrets." not in line, f"if koşulunda secrets kullanılamaz: {line}"
+
+        parsed = yaml.safe_load(wf_text)
+        assert isinstance(parsed, dict)
+        assert "jobs" in parsed and "scan" in parsed["jobs"]
 
     def test_telegram_poll_once_processes_commands_and_handles_409(self, tmp_path: Path):
         from engine.telegram_bot import TelegramRemoteController

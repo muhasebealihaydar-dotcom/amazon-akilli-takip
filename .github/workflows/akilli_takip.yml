@@ -2,8 +2,8 @@ name: Akıllı Amazon Fırsat Tarayıcı
 
 on:
   schedule:
-    # Yuvarlak dakikalardaki yoğunluktan kaçınarak saatlik vardiya tetikleme;
-    # açılan her iş içinde ~4 saat 50 dk boyunca her 10 dk'da bir tarama döner.
+    # Emniyet ağı: otomatik bayrak devri yoksa veya durursa saatlik yeniden tetikler;
+    # açılan her vardiya ~4 saat 50 dk boyunca her 10 dk'da bir tarama döndürür.
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
@@ -63,3 +63,32 @@ jobs:
         with:
           path: data/akilli_takip.db
           key: akilli-takip-db-v1-${{ github.run_id }}
+
+      - name: Sonraki Vardiyayı Otomatik Başlat (Bayrak Devri)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
+          SCAN_DURATION_MIN: ${{ github.event_name == 'schedule' && '290' || inputs.duration_minutes || '0' }}
+          SCAN_INTERVAL_SEC: ${{ github.event_name == 'schedule' && '600' || inputs.interval_seconds || '600' }}
+        run: |
+          if [ -z "${WORKFLOW_PAT}" ]; then
+            echo "WORKFLOW_PAT tanimli degil; sonraki vardiya zamanlayici (cron) ile baslayacak."
+            exit 0
+          fi
+          if [ -z "${SCAN_DURATION_MIN}" ] || [ "${SCAN_DURATION_MIN}" = "0" ]; then
+            echo "Tek turluk test calismasi (duration_minutes=0); bayrak devri atlandi."
+            exit 0
+          fi
+          HTTP_CODE=$(curl -sS -o /tmp/dispatch_resp.txt -w "%{http_code}" -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${WORKFLOW_PAT}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/akilli_takip.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"duration_minutes\":\"${SCAN_DURATION_MIN}\",\"interval_seconds\":\"${SCAN_INTERVAL_SEC}\"}}")
+          if [ "${HTTP_CODE}" = "204" ]; then
+            echo "Sonraki ${SCAN_DURATION_MIN} dakikalik vardiya basariyla tetiklendi (bayrak devri tamam)."
+          else
+            echo "::warning::Bayrak devri tetiklenemedi (HTTP ${HTTP_CODE}); saatlik cron emniyet agi devralacak."
+            cat /tmp/dispatch_resp.txt || true
+          fi

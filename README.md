@@ -42,8 +42,9 @@ pytest -v
 Bu proje bilgisayarınız kapalıyken de bulutta otomatik çalışacak şekilde `.github/workflows/akilli_takip.yml` ve `run_once.py` ile uyumludur:
 
 1. **Public (Herkese Açık) Repo Oluşturun:** GitHub, Public repolarda standart Linux (`ubuntu-latest`) çalıştırıcıları için **aylık sınırsız ve ücretsiz** dakika sunar. İş akışı saatlik `17 * * * *` tetikleyicisiyle açılan her vardiyada **4 saat 50 dakika (`290 dk`) boyunca 10 dakikada bir (`600 sn`)** kesintisiz tarama yapar (`concurrency` ile vardiyalar birbirini kesmeden devralır).
-2. **GitHub Secrets Ekleyin:** Reponuzda **Settings → Secrets and variables → Actions → New repository secret** bölümüne şu iki gizli anahtarı ekleyin (kodda asla açık token tutulmaz):
+2. **GitHub Secrets Ekleyin:** Reponuzda **Settings → Secrets and variables → Actions → New repository secret** bölümüne şu gizli anahtarları ekleyin (kodda asla açık token tutulmaz):
    - `TELEGRAM_TOKEN`: Telegram bot tokenınız (`@AliAmazonTakip_bot`)
    - `CHAT_ID`: Bildirim gönderilecek grup/sohbet kimliği (**Amazon İndirim Gravity**)
+   - `WORKFLOW_PAT` *(Opsiyonel — 24 saat boşluksuz ~144 sorgu için)*: Yalnızca bu repoya `Actions: Read and write` yetkisi verilmiş Fine-Grained Personal Access Token. Tanımlıysa her 290 dakikalık vardiya bitiminde bir sonraki vardiyayı anında tetikler; istediğiniz zaman **Actions → Akıllı Amazon Fırsat Tarayıcı → Disable workflow** ile tek tıkla durdurabilirsiniz.
 3. **İlk Testi Başlatın:** GitHub'da **Actions → Akıllı Amazon Fırsat Tarayıcı → Run workflow** butonuna tıklayarak hızlı tek-tur testi (`0`) veya tam vardiya (`290`) başlatın.
 4. **Çifte Bildirim Uyarısı:** GitHub Actions aktifken bilgisayarınızdaki yerel botu **`Durdur.bat`** ile kapatın; böylece hem aynı anda çifte bildirim gelmez hem de Telegram komutları çakışmaz. Veritabanı (`data/akilli_takip.db`) `actions/cache` ile korunur, Public repoya yüklenmez (`.gitignore`).
